@@ -1,31 +1,37 @@
 %undefine _debugsource_packages
 
-# Telegram Desktop 7.3.0 links every Rust dependency as one static library.
+# Telegram Desktop links every Rust dependency as one static library.
 # There is no upstream repository for that crate. prepare.py generates it
-# from these pins:
+# from these pins (unchanged from 7.3.0 through 7.4.7):
 #
 #   tlottie        https://github.com/dkaraush/tlottie       92df98dc209bc39b1e567ec74a8c86a0af5239de
 #   wallet-engine  https://github.com/i582/wallet-engine     e59e0d89d7ee90c388bf36e3334c5b276f396697
-#   patch          https://github.com/desktop-app/patches    aec474953ff7ee9b6e4cd9b8658288ea86d124f3
+#   patch          https://github.com/desktop-app/patches    b6ab1d68dcb0ddff1f03628c110efc24db123c87
 #                  wallet-engine.patch
 #
+# 7.4.7 needs PrepareTransferRequest.gasless_messages and
+# WalletClientError::UnsupportedSendMode. Both come from that newer
+# wallet-engine patch. The engine and tlottie commits are the same.
+#
 # examples/ is omitted: those files are git-lfs screenshots and the library
-# build does not read them. wallet-engine/rust-toolchain.toml is removed in
+# build does not read them. The three example diffs in the upstream patch
+# are dropped with them. wallet-engine/rust-toolchain.toml is removed in
 # %%prep so rustup does not try to download 1.96.1; cooker rustc is newer.
 #
-# Recreate the vendor archive after a pin bump (network on the packager
-# machine, never in rpmbuild):
+# The 7.4.7 patch does not change Cargo.toml or Cargo.lock, so the 7.3.0
+# vendor tree is reused. Recreate it after a pin bump (network on the
+# packager machine, never in rpmbuild):
 #   cargo metadata --format-version 1 --filter-platform x86_64-unknown-linux-gnu
 #   cargo metadata --format-version 1 --filter-platform aarch64-unknown-linux-gnu
 #   cargo vendor --locked --sync "$PWD/../wallet-engine/bindgen/cpp/Cargo.toml" ../cargo-vendor
-#   tar cJf tdesktop-rust-7.3.0-vendor.tar.xz cargo-vendor
-#   abb store tdesktop-rust-7.3.0.tar.xz tdesktop-rust-7.3.0-vendor.tar.xz
+#   tar cJf tdesktop-rust-7.4.7-vendor.tar.xz cargo-vendor
+#   abb store tdesktop-rust-7.4.7.tar.xz tdesktop-rust-7.4.7-vendor.tar.xz
 #
 # Bumping this package requires rebuilding telegram-desktop. The archive
 # embeds the Rust standard library.
 
 Name:		tdesktop-rust
-Version:	7.3.0
+Version:	7.4.7
 Release:	1
 Summary:	Rust static library for Telegram Desktop
 License:	MIT and Apache-2.0
@@ -33,8 +39,9 @@ Group:		System/Libraries
 URL:		https://github.com/telegramdesktop/tdesktop
 Source0:	%{name}-%{version}.tar.xz
 Source1:	%{name}-%{version}-vendor.tar.xz
-# TL-B decoder for TON Connect signData cells. Unmodified
-# desktop-app/patches wallet-engine.patch at aec474953ff7.
+# TON Connect gasless transfers for Telegram Desktop 7.4.7.
+# desktop-app/patches wallet-engine.patch at b6ab1d68dcb0, with the
+# examples/ hunks removed. examples/ is not shipped.
 Patch0:		wallet-engine.patch
 BuildRequires:	cargo
 BuildRequires:	rust
