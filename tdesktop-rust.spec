@@ -53,6 +53,9 @@ the Rust runtime, and the linker rejects that binary.
 %prep
 %autosetup -N -n %{name}-%{version} -a1
 rm -f wallet-engine/rust-toolchain.toml
+# %%license installs by basename. tlottie and tinyasr both ship LICENSE.
+cp -p tlottie/LICENSE tlottie-LICENSE
+cp -p tinyasr/LICENSE tinyasr-LICENSE
 patch -d wallet-engine -p1 --fuzz=0 -i %{_sourcedir}/wallet-engine.patch
 mkdir -p .cargo
 cat > .cargo/config.toml << 'EOF'
@@ -103,7 +106,7 @@ EOF
 install -D -m644 tdesktop_rust.pc %{buildroot}%{_libdir}/pkgconfig/tdesktop_rust.pc
 
 %files
-%license tlottie/LICENSE wallet-engine/LICENSE-MIT wallet-engine/LICENSE-APACHE tinyasr/LICENSE
+%license tlottie-LICENSE wallet-engine/LICENSE-MIT wallet-engine/LICENSE-APACHE tinyasr-LICENSE
 %{_libdir}/libtdesktop_rust.a
 %{_includedir}/tlottie
 %{_includedir}/tinyasr
