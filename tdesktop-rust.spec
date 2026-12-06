@@ -8,6 +8,8 @@
 #   wallet-engine  https://github.com/i582/wallet-engine     e59e0d89d7ee90c388bf36e3334c5b276f396697
 #   tinyasr        https://github.com/dkaraush/tinyasr       e034289132667fa8e87dd8d474a4dc59d447b2dc
 #   tinylid        https://github.com/dkaraush/tinylid       dc720ee2289ff0cbf5959a888294be1b928ac072
+#   tmath          https://github.com/desktop-app/tmath       07d318749f99f6fb876d94191fb816595eb32eb3
+#   tmarkdown      https://github.com/desktop-app/tmarkdown   dd7cf4866be733acc1e22becc257143f4720c198
 #   patch          https://github.com/desktop-app/patches    b6ab1d68dcb0ddff1f03628c110efc24db123c87
 #                  wallet-engine.patch
 #
@@ -18,17 +20,18 @@
 #
 # wallet-engine/rust-toolchain.toml is removed in %%prep so rustup does
 # not download a toolchain; cooker rustc is newer. The wallet-engine patch
-# does not change Cargo.toml or Cargo.lock. Registry crates are unchanged
-# from 7.4.7, so that vendor tree is reused.
+# does not change Cargo.toml or Cargo.lock. tmath and tmarkdown are path
+# crates with no crates.io dependencies. Registry crates are unchanged
+# from 7.5.0, so that vendor tree is reused.
 #
 # Bumping this package requires rebuilding telegram-desktop. The archive
 # embeds the Rust standard library.
 
 Name:		tdesktop-rust
-Version:	7.5.0
+Version:	7.5.1
 Release:	1
 Summary:	Rust static library for Telegram Desktop
-License:	MIT and Apache-2.0 and GPLv3+
+License:	MIT and Apache-2.0 and GPLv3+ and OFL-1.1 and Knuth
 Group:		System/Libraries
 URL:		https://github.com/telegramdesktop/tdesktop
 Source0:	%{name}-%{version}.tar.xz
@@ -47,8 +50,9 @@ Conflicts:	tlottie
 tdesktop-rust is the single Rust static library Telegram Desktop links
 since 7.3.0. It contains tlottie (stickers and animated emoji),
 wallet-engine (the in-app TON wallet), tinyasr and tinylid (on-device
-speech). Two separate Rust static libraries would each embed a copy of
-the Rust runtime, and the linker rejects that binary.
+speech), tmath (formula layout) and tmarkdown (Markdown). Two separate
+Rust static libraries would each embed a copy of the Rust runtime, and
+the linker rejects that binary.
 
 %prep
 %autosetup -N -n %{name}-%{version} -a1
@@ -88,6 +92,12 @@ install -D -m644 tdesktop_rust/target/release/libtdesktop_rust.a %{buildroot}%{_
 install -D -m644 tlottie/include/tlottie.h %{buildroot}%{_includedir}/tlottie/tlottie.h
 install -D -m644 tinyasr/include/tinyasr.h %{buildroot}%{_includedir}/tinyasr/tinyasr.h
 install -D -m644 tinylid/include/tinylid.h %{buildroot}%{_includedir}/tinylid/tinylid.h
+# cmake find_path looks for tmath.h under a tmath/ suffix, then compiles
+# tmath_replay.cpp and tmath_fonts.qrc from that same directory.
+mkdir -p %{buildroot}%{_includedir}/tmath
+cp -a tmath/replay/. %{buildroot}%{_includedir}/tmath/
+install -D -m644 tmath/include/tmath.h %{buildroot}%{_includedir}/tmath/tmath.h
+install -D -m644 tmarkdown/include/tmarkdown.h %{buildroot}%{_includedir}/tmarkdown/tmarkdown.h
 install -D -m644 out/wallet_engine/wallet_engine.hpp %{buildroot}%{_includedir}/wallet_engine/wallet_engine.hpp
 install -D -m644 out/wallet_engine/wallet_engine.cpp %{buildroot}%{_includedir}/wallet_engine/wallet_engine.cpp
 install -D -m644 out/wallet_engine/wallet_engine_scaffolding.hpp %{buildroot}%{_includedir}/wallet_engine/wallet_engine_scaffolding.hpp
@@ -106,10 +116,12 @@ EOF
 install -D -m644 tdesktop_rust.pc %{buildroot}%{_libdir}/pkgconfig/tdesktop_rust.pc
 
 %files
-%license tlottie-LICENSE wallet-engine/LICENSE-MIT wallet-engine/LICENSE-APACHE tinyasr-LICENSE
+%license tlottie-LICENSE wallet-engine/LICENSE-MIT wallet-engine/LICENSE-APACHE tinyasr-LICENSE tmath/LICENSE tmath/NOTICE tmarkdown/LICENSE tmath/replay/fonts/licences/OFL.txt tmath/replay/fonts/licences/Knuth_License.txt tmath/replay/fonts/licences/License_for_dsrom.txt
 %{_libdir}/libtdesktop_rust.a
 %{_includedir}/tlottie
 %{_includedir}/tinyasr
 %{_includedir}/tinylid
+%{_includedir}/tmath
+%{_includedir}/tmarkdown
 %{_includedir}/wallet_engine
 %{_libdir}/pkgconfig/tdesktop_rust.pc
