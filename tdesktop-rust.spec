@@ -57,9 +57,12 @@ the linker rejects that binary.
 %prep
 %autosetup -N -n %{name}-%{version} -a1
 rm -f wallet-engine/rust-toolchain.toml
-# %%license installs by basename. tlottie and tinyasr both ship LICENSE.
+# %%license installs by basename. tlottie, tinyasr, tmath and tmarkdown
+# all ship a file named LICENSE.
 cp -p tlottie/LICENSE tlottie-LICENSE
 cp -p tinyasr/LICENSE tinyasr-LICENSE
+cp -p tmath/LICENSE tmath-LICENSE
+cp -p tmarkdown/LICENSE tmarkdown-LICENSE
 patch -d wallet-engine -p1 --fuzz=0 -i %{_sourcedir}/wallet-engine.patch
 mkdir -p .cargo
 cat > .cargo/config.toml << 'EOF'
@@ -116,7 +119,7 @@ EOF
 install -D -m644 tdesktop_rust.pc %{buildroot}%{_libdir}/pkgconfig/tdesktop_rust.pc
 
 %files
-%license tlottie-LICENSE wallet-engine/LICENSE-MIT wallet-engine/LICENSE-APACHE tinyasr-LICENSE tmath/LICENSE tmath/NOTICE tmarkdown/LICENSE tmath/replay/fonts/licences/OFL.txt tmath/replay/fonts/licences/Knuth_License.txt tmath/replay/fonts/licences/License_for_dsrom.txt
+%license tlottie-LICENSE wallet-engine/LICENSE-MIT wallet-engine/LICENSE-APACHE tinyasr-LICENSE tmath-LICENSE tmath/NOTICE tmarkdown-LICENSE tmath/replay/fonts/licences/OFL.txt tmath/replay/fonts/licences/Knuth_License.txt tmath/replay/fonts/licences/License_for_dsrom.txt
 %{_libdir}/libtdesktop_rust.a
 %{_includedir}/tlottie
 %{_includedir}/tinyasr
