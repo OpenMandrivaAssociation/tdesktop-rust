@@ -10,7 +10,7 @@
 #   tinylid        https://github.com/dkaraush/tinylid       dc720ee2289ff0cbf5959a888294be1b928ac072
 #   tmath          https://github.com/desktop-app/tmath       07d318749f99f6fb876d94191fb816595eb32eb3
 #   tmarkdown      https://github.com/desktop-app/tmarkdown   dd7cf4866be733acc1e22becc257143f4720c198
-#   patch          https://github.com/desktop-app/patches    b6ab1d68dcb0ddff1f03628c110efc24db123c87
+#   patch          https://github.com/desktop-app/patches    4f7bfe7f831859ab0d7e5955fda39acece29d783
 #                  wallet-engine.patch
 #
 # tinyasr is include/ and src/ only. The speech models and the web wasm
@@ -19,16 +19,16 @@
 # tinylid dc720ee publishes no license file.
 #
 # wallet-engine/rust-toolchain.toml is removed in %%prep so rustup does
-# not download a toolchain; cooker rustc is newer. The wallet-engine patch
-# does not change Cargo.toml or Cargo.lock. tmath and tmarkdown are path
-# crates with no crates.io dependencies. Registry crates are unchanged
-# from 7.5.0, so that vendor tree is reused.
+# not download a toolchain; cooker rustc is newer. The six library
+# commits are unchanged from 7.5.1. The patches repo lock is not:
+# serde_json is 1.0.157 and the other registry crates moved with it.
+# tmath and tmarkdown are path crates with no crates.io dependencies.
 #
 # Bumping this package requires rebuilding telegram-desktop. The archive
 # embeds the Rust standard library.
 
 Name:		tdesktop-rust
-Version:	7.5.1
+Version:	7.5.2
 Release:	1
 Summary:	Rust static library for Telegram Desktop
 License:	MIT and Apache-2.0 and GPLv3+ and OFL-1.1 and Knuth
@@ -37,8 +37,9 @@ URL:		https://github.com/telegramdesktop/tdesktop
 Source0:	%{name}-%{version}.tar.xz
 Source1:	%{name}-%{version}-vendor.tar.xz
 # TON Connect gasless transfers.
-# desktop-app/patches wallet-engine.patch at b6ab1d68dcb0, with the
-# examples/ hunks removed. examples/ is not shipped.
+# desktop-app/patches wallet-engine.patch at 4f7bfe7f831859ab0d7e5955fda39acece29d783,
+# with the examples/ hunks removed. examples/ is not shipped.
+# The kept hunks pin serde_json 1.0.157 in wallet-engine.
 Patch0:		wallet-engine.patch
 BuildRequires:	cargo
 BuildRequires:	rust
