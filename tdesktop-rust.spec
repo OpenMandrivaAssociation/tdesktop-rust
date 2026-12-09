@@ -34,7 +34,9 @@ Summary:	Rust static library for Telegram Desktop
 License:	MIT and Apache-2.0 and GPLv3+ and OFL-1.1 and Knuth
 Group:		System/Libraries
 URL:		https://github.com/telegramdesktop/tdesktop
-Source0:	%{name}-%{version}.tar.xz
+# The first 7.5.2 archive was packed after wallet-engine.patch.
+# abb store will not replace that filename, so the unpatched tree is -src.
+Source0:	%{name}-%{version}-src.tar.xz
 Source1:	%{name}-%{version}-vendor.tar.xz
 # TON Connect gasless transfers.
 # desktop-app/patches wallet-engine.patch at 4f7bfe7f831859ab0d7e5955fda39acece29d783,
