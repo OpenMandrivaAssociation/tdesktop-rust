@@ -10,8 +10,10 @@
 #   tinylid        https://github.com/dkaraush/tinylid       dc720ee2289ff0cbf5959a888294be1b928ac072
 #   tmath          https://github.com/desktop-app/tmath       07d318749f99f6fb876d94191fb816595eb32eb3
 #   tmarkdown      https://github.com/desktop-app/tmarkdown   dd7cf4866be733acc1e22becc257143f4720c198
-#   patch          https://github.com/desktop-app/patches    4f7bfe7f831859ab0d7e5955fda39acece29d783
+#   patch          https://github.com/desktop-app/patches    76c76d462a1942d6fc82d7c41ead032b2719890e
 #                  wallet-engine.patch
+# Snap 7.5.3 pins patches 9fe617ab. That commit does not change
+# tdesktop_rust or wallet-engine.patch relative to 76c76d4.
 #
 # tinyasr is include/ and src/ only. The speech models and the web wasm
 # build are not compiled in. tinylid.bin.gz is not compiled in either.
@@ -20,28 +22,27 @@
 #
 # wallet-engine/rust-toolchain.toml is removed in %%prep so rustup does
 # not download a toolchain; cooker rustc is newer. The six library
-# commits are unchanged from 7.5.1. The patches repo lock is not:
-# serde_json is 1.0.157 and the other registry crates moved with it.
+# commits are unchanged from 7.5.2. The patches repo lock is not:
+# url is 2.5.9 (RUSTSEC-2026-0592) and serde_json stays 1.0.157.
 # tmath and tmarkdown are path crates with no crates.io dependencies.
 #
 # Bumping this package requires rebuilding telegram-desktop. The archive
 # embeds the Rust standard library.
 
 Name:		tdesktop-rust
-Version:	7.5.2
+Version:	7.5.3
 Release:	1
 Summary:	Rust static library for Telegram Desktop
 License:	MIT and Apache-2.0 and GPLv3+ and OFL-1.1 and Knuth
 Group:		System/Libraries
 URL:		https://github.com/telegramdesktop/tdesktop
-# The first 7.5.2 archive was packed after wallet-engine.patch.
-# abb store will not replace that filename, so the unpatched tree is -src.
+# Unpatched sources. %%prep applies wallet-engine.patch.
 Source0:	%{name}-%{version}-src.tar.xz
 Source1:	%{name}-%{version}-vendor.tar.xz
 # TON Connect gasless transfers.
-# desktop-app/patches wallet-engine.patch at 4f7bfe7f831859ab0d7e5955fda39acece29d783,
+# desktop-app/patches wallet-engine.patch at 76c76d462a1942d6fc82d7c41ead032b2719890e,
 # with the examples/ hunks removed. examples/ is not shipped.
-# The kept hunks pin serde_json 1.0.157 in wallet-engine.
+# The kept hunks pin serde_json 1.0.157 and url 2.5.9 in wallet-engine.
 Patch0:		wallet-engine.patch
 BuildRequires:	cargo
 BuildRequires:	rust
